@@ -136,6 +136,8 @@ ChunZhiPet-Rebuild/
 ├─ skins/tjb/                TJB 仓鼠皮肤：PEL 主场球衣 / TXB 球衣·抱鱼 两套，各四张表情
 │  └─ voice/                 悬停语音的三段 mp3（01/02/03）
 ├─ docs/皮肤开发规范.md        换装/加角色的完整字段说明
+├─ tools/make-ico.ps1        由皮肤 PNG 生成多尺寸 .ico（等比缩放，不拉伸）
+├─ 白小豚.ico                 桌面/exe 图标（256/128/64/48/32/16，透明底）
 └─ app/                      发布产物
 ```
 
@@ -170,6 +172,18 @@ dotnet publish -c Release -r win-x64 --self-contained true -o ..\app
 - 台词与语音：皮肤 `manifest.json` 的 `lines` / `voice`。
 - 抚摸手感（触发时长、头部范围、手的大小/晃动幅度）：`web/src/pet.js` 的 `drawPetting()` 与 `web/src/interaction.js` 的 220ms / 14px / 16px。
 - 悬停语音的内容、顺序、字幕：`manifest.json` 的 `voiceLoop`（音频丢进 `skins/<skinId>/voice/` 即可）。
+
+## 桌面图标
+
+exe 的图标和桌面快捷方式的图标都来自根目录的 `白小豚.ico`：`host/ChunZhiPet.csproj` 里用 `<ApplicationIcon>` 把它编译进 exe，`<Content>` 让它跟着发布到 exe 旁边，做快捷方式时可以直接选它。
+
+换图只要重跑一次：
+
+```powershell
+tools\make-ico.ps1 -Source skins\tjb\txb-happy.png -Out 白小豚.ico
+```
+
+脚本会自己扫透明通道求内容外接框，再**按原始宽高比**等比缩放、居中补透明边，输出 256/128/64/48/32/16 六个尺寸——竖版图不会被压扁。改完 `dotnet publish` 一次，新 exe 就带新图标。
 
 ## 还没做的（原版有）
 

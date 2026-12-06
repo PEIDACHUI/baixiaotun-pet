@@ -11,6 +11,7 @@
     <RootNamespace>ChunZhiPet</RootNamespace>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\白小豚.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <Product>白小豚桌宠 1.0 版</Product>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
@@ -24,6 +25,8 @@
     <!-- 运行期资源：web 前端与 skins 皮肤目录随 exe 输出 -->
     <Content Include="..\web\**\*.*" Link="web\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\skins\**\*.*" Link="skins\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 桌面图标：留在 exe 旁边，方便做快捷方式时直接选它 -->
+    <Content Include="..\白小豚.ico" Link="白小豚.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
