@@ -15,27 +15,15 @@
 
 ## 怎么跑
 
-- **1.0 版首发只发 Windows 版**（Mac 版暂缓，见下文）。
+- 1.0 版只发 Windows（x64）版。
 - 直接双击根目录的 `启动桌宠.bat`，或进 `app\` 双击 `白小豚桌宠1.0版.exe`。
 - `app\` 是自包含发布目录（约 170MB），目标机不需要装 .NET。
 - 右键桌宠（或托盘图标）弹全部菜单：显示/隐藏、置顶、点击穿透、**键鼠联动**、**悬停语音**、**摸鱼模式**、缩放、角色与换装、回到右下角、开机自启、打开皮肤目录、重新加载皮肤、退出。
 - **按住仓鼠的脑袋** 会伸手抚摸它：眯眼笑 + 爱心 + 「呼噜呼噜……」，松手回到待机。
 
-## macOS 版（暂停中，源码保留）
+## macOS 版（开发中，近期上线）
 
-> 1.0 版只发 Windows。Mac 版代码写完了，但真机打包出来的 App 打不开，暂时搁置；`mac/` 源码留着，等以后有 Mac 环境再调。
-
-同一套 `web/` 前端，换了个宿主：Windows 是 .NET 8 + WPF + WebView2，macOS 是 **Electron**（`mac/`）。
-
-- 代码一份、界面一套：`web/src/bridge.js` 同时认 WebView2 的 `window.chrome.webview` 和 macOS 侧 preload 注入的 `window.petHost`，所以前端一行都不用改。
-- 透明无边框窗口、拖拽、点击穿透、菜单栏图标 + 右键菜单、缩放、换装、悬停语音、摸鱼模式、摸头互动，全部与 Windows 版一致；窗口还额外 `setVisibleOnAllWorkspaces`，切桌面也能跟着。
-- macOS 没有 Dock 图标（`LSUIElement`），只在**菜单栏**有个小仓鼠图标，点它 / 右键它出菜单。
-- 键鼠联动在 mac 上走 `uiohook-napi` 的预编译 Node-API 二进制，需要「系统设置 → 隐私与安全性 → 辅助功能」授权；没授权时菜单项自动置灰，不影响其它功能。
-- 皮肤会复制到 `~/Library/Application Support/白小豚桌宠/skins/`，改完点「重新加载皮肤」。
-
-**怎么出 DMG**：Apple 的 `hdiutil` 只有 macOS 有，DMG 必须在 Mac 上封。所以给了 `dist-mac/一键生成DMG.command`——在 Mac 上双击它，脚本会下载 Electron 运行时、拼装 `.app`、临时签名（`codesign -s -`）、`hdiutil` 打包，最后把 `白小豚桌宠1.0版.dmg` 放到桌面并自动打开。全程只用系统自带工具，不需要装 node / Xcode。
-
-在 Mac 上本地开发可以直接 `cd mac && npm i electron && npx electron .`。
+macOS 版正在努力开发中，近期上线，敬请期待。这次 1.0 只发 Windows 版，先把 Windows 上的手感磨稳。
 
 ## 键鼠联动（核心功能）
 
@@ -147,17 +135,6 @@ ChunZhiPet-Rebuild/
 │     └─ bridge.js           与宿主通信（浏览器下自动降级为预览模式）
 ├─ skins/tjb/                TJB 仓鼠皮肤：PEL 主场球衣 / TXB 球衣·抱鱼 两套，各四张表情
 │  └─ voice/                 悬停语音的三段 mp3（01/02/03）
-├─ mac/                      macOS 宿主（Electron）
-│  ├─ main.js                透明窗、托盘菜单、设置、光标轮询、静态服务、键鼠钩子挂载
-│  ├─ preload.js             注入 window.petHost（对齐 WebView2 的消息接口）
-│  ├─ inputhook.js           uiohook-napi → DOM code / 鼠标归一化
-│  ├─ assets/                菜单栏模板图标（16/32）
-│  ├─ build/icon.icns        应用图标
-│  └─ tools/                 make-icns.js（生成 icns）、make-zip.js（带执行权限位的打包）
-├─ dist-mac/                 Windows 上无法直接出 dmg，这里是「Mac 上一键生成」的分发目录
-│  ├─ 一键生成DMG.command    下载 Electron → 拼 .app → 临时签名 → hdiutil 出 dmg
-│  ├─ 使用说明.txt
-│  └─ app/                   要打进 .app 的桌宠程序（main/preload/inputhook/web/skins/assets）
 ├─ docs/皮肤开发规范.md        换装/加角色的完整字段说明
 └─ app/                      发布产物
 ```
