@@ -1,0 +1,13 @@
+{
+  "name": "baixiaotun-pet",
+  "productName": "白小豚桌宠",
+  "version": "1.0.0",
+  "description": "白小豚桌宠 1.0 版 · macOS",
+  "main": "main.js",
+  "author": "钉哥",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  }
+}

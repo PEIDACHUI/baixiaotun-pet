@@ -1,0 +1,75 @@
+:root {
+  --bubble-bg: rgba(255, 252, 246, 0.96);
+  --bubble-border: rgba(120, 96, 72, 0.22);
+  --bubble-text: #4a3a2c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  font-family: "LXGW WenKai", "Microsoft YaHei UI", sans-serif;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#pet {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  /* 拖拽由前端接管，禁止浏览器原生图片拖拽 */
+  -webkit-user-drag: none;
+}
+
+.bubble {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  transform: translate(-50%, -6px);
+  max-width: 82%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bubble-bg);
+  border: 1px solid var(--bubble-border);
+  color: var(--bubble-text);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.14);
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+  word-break: break-word;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--bubble-bg);
+  border-right: 1px solid var(--bubble-border);
+  border-bottom: 1px solid var(--bubble-border);
+  transform: rotate(45deg);
+}

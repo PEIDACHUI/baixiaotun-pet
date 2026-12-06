@@ -1,0 +1,85 @@
+{
+  "id": "tjb",
+  "name": "TJB 仓鼠 · 电竞少年",
+  "canvas": { "width": 560, "height": 440 },
+  "defaultOutfit": "home",
+  "outfits": [
+    {
+      "id": "home",
+      "name": "PEL 主场球衣",
+      "frames": {
+        "idle": "idle.png",
+        "blink": "blink.png",
+        "happy": "happy.png",
+        "type": "type.png"
+      }
+    },
+    {
+      "id": "txb",
+      "name": "TXB 球衣 · 抱鱼",
+      "frames": {
+        "idle": "txb-idle.png",
+        "blink": "txb-blink.png",
+        "happy": "txb-happy.png",
+        "type": "txb-type.png"
+      }
+    }
+  ],
+  "lines": {
+    "click": [
+      "别戳，我在练枪。",
+      "这条鱼是我的，不给。",
+      "再戳一下，这把就掉分了。",
+      "整点薯条？不行，得训练。",
+      "我这一手压枪，稳得很。"
+    ],
+    "drag": [
+      "放我下来，我恐高。",
+      "别晃别晃，鱼要掉了。",
+      "要去哪儿？先让我把这局打完。"
+    ],
+    "idle": [
+      "这把稳了……应该吧。",
+      "手速跟不上了，真的老了。",
+      "帮我看看，我这身球衣帅不帅？",
+      "鱼在手，天下我有。",
+      "训练赛打到第几把了？"
+    ],
+    "outfit": [
+      "换装完成，出发。",
+      "这身挺合身。",
+      "换件队服，继续干。"
+    ],
+    "pet": [
+      "呼噜呼噜……",
+      "再摸一会儿。",
+      "这个力度刚好。",
+      "别停，就这儿。"
+    ],
+    "type": [
+      "手速压满。",
+      "别催，我在飞。",
+      "这波操作看好了。"
+    ]
+  },
+  "voice": {
+    "click": [],
+    "drag": [],
+    "idle": [],
+    "outfit": []
+  },
+  "voiceLoop": {
+    "mode": "hover",
+    "enabled": true,
+    "gap": 900,
+    "items": [
+      { "file": "voice/01.mp3", "text": "能别放屁吗" },
+      { "file": "voice/02.mp3", "text": "喵喵 阿里嘎多" },
+      { "file": "voice/03.mp3", "text": "wuo~ 传奇" }
+    ]
+  },
+  "fishing": {
+    "itemIndex": 2,
+    "text": "摸鱼中……"
+  }
+}
