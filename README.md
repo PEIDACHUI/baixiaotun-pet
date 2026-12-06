@@ -5,6 +5,14 @@
 
 当前皮肤是 **TJB 仓鼠 · 电竞少年**，两套队服可切：**PEL 主场球衣** 和 **TXB 球衣 · 抱鱼**。角色站在一块等距 3D 键盘后面，敲真键盘它会跟着敲；另外自带一段「三句音频轮流播 + 字幕」的循环语音。
 
+## 下载（直接能用）
+
+不打算编译的话，直接下打好的包：
+
+**[baixiaotun-pet-1.0-windows-x64.zip](https://github.com/PEIDACHUI/baixiaotun-pet/releases/download/v1.0.0/baixiaotun-pet-1.0-windows-x64.zip)**（≈75MB，自包含，免装 .NET）
+
+解压后双击 `启动桌宠.bat`，或进 `app\` 双击 `白小豚桌宠1.0版.exe`。Win10 21H2 / Win11 自带 WebView2 运行时，不用额外装。
+
 ## 怎么跑
 
 - **1.0 版首发只发 Windows 版**（Mac 版暂缓，见下文）。
