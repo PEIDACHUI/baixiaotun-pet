@@ -23,6 +23,13 @@
         "happy": "txb-happy.png",
         "type": "txb-type.png"
       }
+    },
+    {
+      "id": "blue",
+      "name": "蓝色冲锋衣 · 蝴蝶结",
+      "frames": {
+        "idle": "blue-idle.png"
+      }
     }
   ],
   "lines": {
