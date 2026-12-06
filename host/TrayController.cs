@@ -157,27 +157,41 @@ public sealed class TrayController : IDisposable
 
         foreach (var skin in skins)
         {
-            var skinItem = new ToolStripMenuItem(skin.Name);
+            // 不再按皮肤分一层子菜单：所有形象直接平铺在「角色与换装」下
+            // 多套皮肤之间用分隔线隔开，皮肤名作为不可点的小标题
             if (skin.Outfits.Count == 0)
             {
-                skinItem.Click += (_, _) => _pet.ApplySkin(skin.Id, "");
-            }
-            else
-            {
-                foreach (var outfit in skin.Outfits)
+                var only = new ToolStripMenuItem(skin.Name)
                 {
-                    var label = string.IsNullOrWhiteSpace(outfit.Name) ? outfit.Id : outfit.Name;
-                    var item = new ToolStripMenuItem(label)
-                    {
-                        Checked = _settings.SkinId == skin.Id && _settings.OutfitId == outfit.Id
-                    };
-                    var capturedSkin = skin.Id;
-                    var capturedOutfit = outfit.Id;
-                    item.Click += (_, _) => { _pet.ApplySkin(capturedSkin, capturedOutfit); RebuildMenu(); };
-                    skinItem.DropDownItems.Add(item);
+                    Checked = _settings.SkinId == skin.Id
+                };
+                var capturedSkin0 = skin.Id;
+                only.Click += (_, _) => { _pet.ApplySkin(capturedSkin0, ""); RebuildMenu(); };
+                skinMenu.DropDownItems.Add(only);
+                continue;
+            }
+
+            if (skinMenu.DropDownItems.Count > 0)
+            {
+                skinMenu.DropDownItems.Add(new ToolStripSeparator());
+                if (skins.Count > 1)
+                {
+                    skinMenu.DropDownItems.Add(new ToolStripMenuItem(skin.Name) { Enabled = false });
                 }
             }
-            skinMenu.DropDownItems.Add(skinItem);
+
+            foreach (var outfit in skin.Outfits)
+            {
+                var label = string.IsNullOrWhiteSpace(outfit.Name) ? outfit.Id : outfit.Name;
+                var item = new ToolStripMenuItem(label)
+                {
+                    Checked = _settings.SkinId == skin.Id && _settings.OutfitId == outfit.Id
+                };
+                var capturedSkin = skin.Id;
+                var capturedOutfit = outfit.Id;
+                item.Click += (_, _) => { _pet.ApplySkin(capturedSkin, capturedOutfit); RebuildMenu(); };
+                skinMenu.DropDownItems.Add(item);
+            }
         }
 
         return skinMenu;
