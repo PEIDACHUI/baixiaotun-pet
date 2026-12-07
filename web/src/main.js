@@ -92,6 +92,7 @@ function hoverVoice(over) {
   if (played) {
     state.renderer.setExpression("happy", 1100);
     state.renderer.bump(0.6);
+    if (Math.random() < 0.3) showSticker("smug", 2400, true);
   }
 }
 
@@ -103,6 +104,7 @@ function setFishing(on) {
 
   if (state.fishing) {
     state.voiceLoop?.setResting(true);
+    showSticker("snack", 3200);
     const total = state.voiceLoop?.items.length || 0;
     const idx = Number.isInteger(cfg.itemIndex) ? cfg.itemIndex : total - 1;
     if (state.voiceLoop && idx >= 0 && idx < total) {
@@ -144,10 +146,48 @@ async function applySkin(skinId, outfitId) {
     setupVoiceLoop(skin);
     scheduleBlink();
     scheduleIdle();
+
+    // 换好皮肤后弹一张应景的：饭点饿了 / 傍晚下班 / 十号发工资
+    setTimeout(() => {
+      const seasonal = seasonalSticker();
+      if (seasonal) showSticker(seasonal, 3200);
+    }, 1400);
   } catch (err) {
     bubble.show(`皮肤加载失败：${skinId}`, 4000);
     console.error(err);
   }
+}
+
+// ---------------- 表情包贴纸 ----------------
+
+let lastStickerAt = 0;
+
+function stickerById(id) {
+  return state.skin?.stickers?.find((item) => item.id === id) || null;
+}
+
+/** 弹一张表情包；auto=true 时受冷却限制，避免一直蹦 */
+function showSticker(id, duration = 2800, auto = false) {
+  if (!state.renderer) return false;
+  const all = state.skin?.stickers || [];
+  if (!all.length) return false;
+  if (auto && performance.now() - lastStickerAt < 6000) return false;
+  const sticker = id && id !== "random" ? stickerById(id) : all[Math.floor(Math.random() * all.length)];
+  if (!sticker) return false;
+  lastStickerAt = performance.now();
+  state.renderer.showSticker(sticker.image, duration);
+  return true;
+}
+
+/** 按当前时间挑一张“应景”的：饭点饿了、傍晚下班、每月十号发工资 */
+function seasonalSticker() {
+  const now = new Date();
+  const hour = now.getHours();
+  if (now.getDate() === 10 && hour >= 9 && hour < 12) return "salary";
+  if (hour >= 11 && hour < 13) return "hungry";
+  if (hour >= 18 && hour < 20) return "rush";
+  if (hour >= 23 || hour < 6) return "sleepy";
+  return "";
 }
 
 function changeOutfit(outfitId) {
@@ -178,6 +218,8 @@ function scheduleIdle() {
   const delay = 45000 + Math.random() * 45000;
   idleTimer = setTimeout(() => {
     say("idle", 3000);
+    // 长时间没人理 → 困了
+    showSticker("sleepy", 3200, true);
     scheduleIdle();
   }, delay);
 }
@@ -185,12 +227,30 @@ function scheduleIdle() {
 // ---------------- 键鼠联动 ----------------
 
 function wireInput() {
+  let burstStart = 0;
+  let burstCount = 0;
+  let lastPartyAt = 0;
+
   input.onKeyStrike = (code, at) => {
     if (!state.renderer) return;
     // 每个键帽都在键盘上方弹一个气泡，快速连打时会自动排布
     state.renderer.desk.pushKeyBubble(code);
     state.renderer.bump(0.18);
     if (Math.random() < 0.06) say("type", 1600);
+
+    // 一小段时间内猛敲键盘 → 判定成「开黑」
+    const now = performance.now();
+    if (!burstStart || now - burstStart > 4000) {
+      burstStart = now;
+      burstCount = 0;
+    }
+    burstCount += 1;
+    if (burstCount >= 42 && (!lastPartyAt || now - lastPartyAt > 90000)) {
+      lastPartyAt = now;
+      burstCount = 0;
+      // 「开黑」是明确的强事件，不受随机冷却限制
+      if (showSticker("party", 3000)) state.renderer.setExpression("happy", 1200);
+    }
   };
   input.onMouseStrike = () => {
     state.renderer?.bump(0.5);
@@ -222,6 +282,9 @@ function wireInteraction() {
       state.renderer.setExpression("happy", 1000);
       state.renderer.bump(1);
       say("click", 2600);
+      // 点一下：多半来张「得意」，其余随机蹦一张（手动点击不套冷却）
+      if (Math.random() < 0.45) showSticker("smug", 2400);
+      else showSticker("", 2400);
     },
     onDragStart: () => {
       state.renderer.setExpression("shy", 0);
@@ -230,6 +293,7 @@ function wireInteraction() {
     onPetStart: () => {
       state.renderer.setPetting(true);
       say("pet", 1800);
+      showSticker("smug", 2800, true);
     },
     onPetEnd: () => {
       state.renderer.setPetting(false);
@@ -295,6 +359,10 @@ onHostMessage((msg) => {
     case "outfit":
       if (msg.skin && msg.skin !== state.skinId) applySkin(msg.skin, msg.outfit);
       else changeOutfit(msg.outfit);
+      break;
+    case "sticker":
+      // 托盘菜单「表情包」手动弹：id 为空则随机
+      showSticker(msg.id || "random", msg.duration || 3200);
       break;
     case "scale":
       state.scale = msg.value;

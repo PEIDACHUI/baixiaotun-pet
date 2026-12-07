@@ -35,6 +35,16 @@
       }
     }
   ],
+  "stickers": [
+    { "id": "salary", "label": "发工资了", "file": "stickers/salary.png" },
+    { "id": "rush", "label": "下班冲刺", "file": "stickers/rush.png" },
+    { "id": "hungry", "label": "饿了", "file": "stickers/hungry.png" },
+    { "id": "smug", "label": "得意", "file": "stickers/smug.png" },
+    { "id": "sleepy", "label": "困了", "file": "stickers/sleepy.png" },
+    { "id": "snack", "label": "偷吃零食", "file": "stickers/snack.png" },
+    { "id": "party", "label": "开黑", "file": "stickers/party.png" },
+    { "id": "mvp", "label": "FMVP", "file": "stickers/mvp.png" }
+  ],
   "lines": {
     "click": [
       "别戳，我在练枪。",

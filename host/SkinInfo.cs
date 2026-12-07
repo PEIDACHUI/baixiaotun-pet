@@ -10,11 +10,18 @@ public sealed class SkinInfo
     public string Name { get; set; } = "";
     public string Dir { get; set; } = "";
     public List<OutfitInfo> Outfits { get; set; } = new();
+    public List<StickerInfo> Stickers { get; set; } = new();
 
     public sealed class OutfitInfo
     {
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
+    }
+
+    public sealed class StickerInfo
+    {
+        public string Id { get; set; } = "";
+        public string Label { get; set; } = "";
     }
 
     private static readonly JsonSerializerOptions Opts = new()
@@ -50,6 +57,17 @@ public sealed class SkinInfo
                         {
                             Id = o.TryGetProperty("id", out var oid) ? oid.GetString() ?? "" : "",
                             Name = o.TryGetProperty("name", out var onm) ? onm.GetString() ?? "" : ""
+                        });
+                    }
+                }
+                if (root.TryGetProperty("stickers", out var stickers) && stickers.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var s in stickers.EnumerateArray())
+                    {
+                        skin.Stickers.Add(new StickerInfo
+                        {
+                            Id = s.TryGetProperty("id", out var sid) ? sid.GetString() ?? "" : "",
+                            Label = s.TryGetProperty("label", out var slb) ? slb.GetString() ?? "" : ""
                         });
                     }
                 }

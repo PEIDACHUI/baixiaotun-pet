@@ -58,6 +58,7 @@ export class Skin {
       height: manifest.canvas?.height ?? 460,
     };
     this.outfits = [];
+    this.stickers = [];
     this.lines = manifest.lines || {};
     this.voice = manifest.voice || {};
     this.defaultOutfit = manifest.defaultOutfit || manifest.outfits?.[0]?.id || "";
@@ -89,6 +90,15 @@ export class Skin {
       }
       skin.outfits.push(outfit);
     }
+
+    // 表情包：每张都是独立贴纸，按 id 取用
+    for (const raw of manifest.stickers || []) {
+      if (!raw || typeof raw.file !== "string") continue;
+      const image = await loadImage(new URL(raw.file, skin.baseUrl).href);
+      if (!image) continue;
+      skin.stickers.push({ id: raw.id || raw.file, label: raw.label || raw.id || "", image });
+    }
+
     return skin;
   }
 }

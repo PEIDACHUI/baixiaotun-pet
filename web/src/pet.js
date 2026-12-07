@@ -110,6 +110,7 @@ export class PetRenderer {
     this.lastHeartAt = 0;
     this.hearts = [];
     this.layout = null;
+    this.sticker = null;
 
     const paw = new Image();
     paw.onload = () => {
@@ -168,6 +169,20 @@ export class PetRenderer {
       this.expression = "idle";
       this.expressionUntil = 0;
     }
+  }
+
+  /** 弹一张表情包贴纸：出现在脑袋旁边，先弹一下再淡出 */
+  showSticker(image, duration = 2800) {
+    if (!image) return;
+    this.sticker = {
+      image,
+      at: performance.now(),
+      dur: Math.max(1200, duration),
+      side: this._lastStickerSide === 1 ? -1 : 1,   // 左右交替，连续弹不会叠在一起
+      rot: 0,
+    };
+    this._lastStickerSide = this.sticker.side;
+    this.sticker.rot = this.sticker.side * (0.05 + Math.random() * 0.045);
   }
 
   start() {
@@ -278,6 +293,94 @@ export class PetRenderer {
       this.desk.moveMouse(input.nx, input.ny);
       this.desk.draw(ctx, input, now);
     }
+
+    // ---- 4) 表情包贴纸（画在最上层）----
+    this.drawSticker(ctx, now);
+  }
+
+  /** 表情包：圆角白卡 + 投影 + 弹出回弹，位置贴着脑袋左右侧 */
+  drawSticker(ctx, now) {
+    const s = this.sticker;
+    if (!s || !this.layout) return;
+
+    const t = (now - s.at) / 1000;
+    const dur = s.dur / 1000;
+    if (t >= dur) {
+      this.sticker = null;
+      return;
+    }
+
+    const { width } = this.logical;
+    const size = 144;
+    const half = size / 2;
+
+    // 弹出：0.32s 内从 0.6 弹到 1（带一点过冲）
+    const pin = Math.min(1, t / 0.32);
+    const ease = 1 + 2.2 * Math.pow(pin - 1, 3) + 1.2 * Math.pow(pin - 1, 2);
+    const scale = 0.58 + 0.42 * ease;
+
+    // 透明度：进场 0.14s，退场最后 0.45s
+    let alpha = Math.min(1, t / 0.14);
+    const left = dur - t;
+    if (left < 0.45) alpha = Math.min(alpha, Math.max(0, left / 0.45));
+
+    const bob = Math.sin(t * 3.2) * 3;
+    const edge = 4;
+    // 贴在脑袋侧面：内边距让开角色轮廓，不遮脸
+    const petHalf = (this.layout.width || 220) / 2;
+    let cx = width / 2 + s.side * (petHalf + half * 0.95);
+    cx = Math.max(half + edge, Math.min(width - half - edge, cx));
+    const cy = this.layout.top + half * 0.82 + bob;
+
+    const radius = 26 * (size / 500);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(s.rot);
+    ctx.scale(scale, scale);
+
+    // 投影：贴在桌面上的纸片感
+    ctx.shadowColor = "rgba(28, 20, 14, 0.34)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(-half, -half, size, size, radius);
+    } else {
+      ctx.rect(-half, -half, size, size);
+    }
+    ctx.fillStyle = "#fffdf8";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // 贴纸本体（圆角裁切，压掉原图那圈灰白边）
+    ctx.save();
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(-half, -half, size, size, radius);
+    } else {
+      ctx.rect(-half, -half, size, size);
+    }
+    ctx.clip();
+    ctx.drawImage(s.image, -half + 1, -half + 1, size - 2, size - 2);
+    ctx.restore();
+
+    // 描边：让白卡跟浅色壁纸也能分得开
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(-half, -half, size, size, radius);
+    } else {
+      ctx.rect(-half, -half, size, size);
+    }
+    ctx.strokeStyle = "rgba(70, 52, 36, 0.16)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   /** 抚摸表现：手从上方伸下来来回摸 + 头顶冒小爱心 */

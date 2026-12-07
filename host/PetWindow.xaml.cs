@@ -285,6 +285,12 @@ public partial class PetWindow : Window
         PostToWeb(new { type = "outfit", skin = skinId, outfit = outfitId });
     }
 
+    /// <summary>弹一张表情包贴纸（托盘菜单「表情包」调用，id 为空则随机）</summary>
+    public void ShowSticker(string id = "")
+    {
+        PostToWeb(new { type = "sticker", id });
+    }
+
     public void SetTopMost(bool on)
     {
         _settings.TopMost = on;

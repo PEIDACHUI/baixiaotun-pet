@@ -111,6 +111,9 @@ public sealed class TrayController : IDisposable
         var skinMenu = BuildSkinMenu();
         menu.Items.Add(skinMenu);
 
+        var stickerMenu = BuildStickerMenu();
+        if (stickerMenu.DropDownItems.Count > 0) menu.Items.Add(stickerMenu);
+
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(new ToolStripMenuItem("回到右下角", null, (_, _) => _pet.ResetPosition()));
 
@@ -195,6 +198,31 @@ public sealed class TrayController : IDisposable
         }
 
         return skinMenu;
+    }
+
+    /// <summary>表情包菜单：列出当前皮肤 manifest 里的 stickers，点一下弹一张</summary>
+    private ToolStripMenuItem BuildStickerMenu()
+    {
+        var stickerMenu = new ToolStripMenuItem("表情包");
+
+        var skin = SkinInfo.Scan(App.SkinsRoot).FirstOrDefault(s => s.Id == _settings.SkinId)
+                   ?? SkinInfo.Scan(App.SkinsRoot).FirstOrDefault(s => s.Stickers.Count > 0);
+
+        var stickers = skin?.Stickers ?? new List<SkinInfo.StickerInfo>();
+        if (stickers.Count == 0) return stickerMenu;
+
+        var randomItem = new ToolStripMenuItem("随机来一张", null, (_, _) => _pet.ShowSticker(""));
+        stickerMenu.DropDownItems.Add(randomItem);
+        stickerMenu.DropDownItems.Add(new ToolStripSeparator());
+
+        foreach (var sticker in stickers)
+        {
+            var label = string.IsNullOrWhiteSpace(sticker.Label) ? sticker.Id : sticker.Label;
+            var captured = sticker.Id;
+            stickerMenu.DropDownItems.Add(new ToolStripMenuItem(label, null, (_, _) => _pet.ShowSticker(captured)));
+        }
+
+        return stickerMenu;
     }
 
     private void RebuildMenu()
