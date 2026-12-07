@@ -15,20 +15,23 @@
       }
     },
     {
-      "id": "txb",
-      "name": "TXB 球衣 · 抱鱼",
+      "id": "tjb",
+      "name": "TJB 球衣 · 抱鱼",
       "frames": {
-        "idle": "txb-idle.png",
-        "blink": "txb-blink.png",
-        "happy": "txb-happy.png",
-        "type": "txb-type.png"
+        "idle": "tjb-idle.png",
+        "blink": "tjb-blink.png",
+        "happy": "tjb-happy.png",
+        "type": "tjb-type.png"
       }
     },
     {
       "id": "blue",
       "name": "蓝色冲锋衣 · 蝴蝶结",
       "frames": {
-        "idle": "blue-idle.png"
+        "idle": "blue-idle.png",
+        "blink": "blue-blink.png",
+        "happy": "blue-happy.png",
+        "type": "blue-type.png"
       }
     }
   ],

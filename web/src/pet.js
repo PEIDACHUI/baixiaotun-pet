@@ -92,6 +92,10 @@ export class PetRenderer {
     this.outfit = null;
     this.expression = "idle";
     this.expressionUntil = 0;
+    this.blinking = false;
+    this.blinkUntil = 0;
+    this.blinkNext = 0;
+    this.blinkChain = 0;
     this.bounce = 0;
     this.lean = 0;
     this.wheelTilt = 0;
@@ -183,6 +187,10 @@ export class PetRenderer {
     const outfit = this.outfit;
     if (!outfit) return null;
     if (typing && outfit.frames.type) return outfit.frames.type;
+    // 待机自动眨眼：不打断其它表情
+    if (this.blinking && outfit.frames.blink && this.expression === "idle" && !this.petting) {
+      return outfit.frames.blink;
+    }
     return outfit.frames[this.expression] || outfit.frames.idle || outfit.frames.blink || null;
   }
 
@@ -197,6 +205,21 @@ export class PetRenderer {
       this.expression = "idle";
       this.expressionUntil = 0;
     }
+
+    // 待机自动眨眼：每次约 140ms，间隔 2.4~6 秒随机，偶尔连眨两下
+    if (!this.blinkNext) this.blinkNext = now + 2000 + Math.random() * 2400;
+    if (now >= this.blinkNext) {
+      const chained = this.blinkChain > 0;
+      this.blinkUntil = now + 140;
+      if (!chained && Math.random() < 0.35) {
+        this.blinkChain = 1;
+        this.blinkNext = now + 420;   // 连眨第二下
+      } else {
+        this.blinkChain = 0;
+        this.blinkNext = now + 2400 + Math.random() * 3600;
+      }
+    }
+    this.blinking = now < this.blinkUntil;
 
     input?.tick(now);
 

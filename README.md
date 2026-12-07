@@ -1,32 +1,30 @@
-# 白小豚桌宠 · 1.0 版
+# 白小豚桌宠 · 1.0 版（Rebuild）
 
-当前皮肤是 **TJB 仓鼠 · 电竞少年**，三套形象可切：**PEL 主场球衣**、**TXB 球衣 · 抱鱼**、**蓝色冲锋衣 · 蝴蝶结**。角色站在一块等距 3D 键盘后面，敲真键盘它会跟着敲；另外自带一段「三句音频轮流播 + 字幕」的循环语音。
+按原版「纯稚桌宠」的**架构与交互**重写的一套桌宠，代码全部新写，不含原版的激活码、云端插件签名等授权模块。
+宿主是 .NET 8 + WPF + WebView2，界面层是原生 ES Module + Canvas，没有框架、没有打包器。
 
-## 下载（直接能用）
-
-不打算编译的话，直接下打好的包：
-
-**[baixiaotun-pet-1.0-windows-x64.zip](https://github.com/PEIDACHUI/baixiaotun-pet/releases/download/v1.0.0/baixiaotun-pet-1.0-windows-x64.zip)**（≈75MB，自包含，免装 .NET）
-
-解压后双击 `启动桌宠.bat`，或进 `app\` 双击 `白小豚桌宠1.0版.exe`。Win10 21H2 / Win11 自带 WebView2 运行时，不用额外装。
+当前皮肤是 **TJB 仓鼠 · 电竞少年**，三套形象可切：**PEL 主场球衣**、**TJB 球衣 · 抱鱼**、**蓝色冲锋衣 · 蝴蝶结**。角色站在一块等距 3D 键盘后面，敲真键盘它会跟着敲；另外自带一段「三句音频轮流播 + 字幕」的循环语音。
 
 ## 怎么跑
 
-- 1.0 版只发 Windows（x64）版。
-- 直接双击根目录的 `启动桌宠.bat`，或进 `app\` 双击 `白小豚桌宠1.0版.exe`。
+- 直接双击根目录的 `启动桌宠.bat`，或进 `app\` 双击 `ChunZhiPet.exe`。
 - `app\` 是自包含发布目录（约 170MB），目标机不需要装 .NET。
 - 右键桌宠（或托盘图标）弹全部菜单：显示/隐藏、置顶、点击穿透、**键鼠联动**、**悬停语音**、**摸鱼模式**、缩放、角色与换装、回到右下角、开机自启、打开皮肤目录、重新加载皮肤、退出。
 - **按住仓鼠的脑袋** 会伸手抚摸它：眯眼笑 + 爱心 + 「呼噜呼噜……」，松手回到待机。
 
-## 形象 / 换装
+## macOS 版（1.0）
 
-右键桌宠（或托盘）→「角色与换装」里切三套：**PEL 主场球衣**、**TXB 球衣 · 抱鱼**、**蓝色冲锋衣 · 蝴蝶结**。第三套是后加的，实机长这样：
+同一套 `web/` 前端，换了个宿主：Windows 是 .NET 8 + WPF + WebView2，macOS 是 **Electron**（`mac/`）。
 
-![蓝色冲锋衣 · 蝴蝶结](docs/screenshot-blue.png)
+- 代码一份、界面一套：`web/src/bridge.js` 同时认 WebView2 的 `window.chrome.webview` 和 macOS 侧 preload 注入的 `window.petHost`，所以前端一行都不用改。
+- 透明无边框窗口、拖拽、点击穿透、菜单栏图标 + 右键菜单、缩放、换装、悬停语音、摸鱼模式、摸头互动，全部与 Windows 版一致；窗口还额外 `setVisibleOnAllWorkspaces`，切桌面也能跟着。
+- macOS 没有 Dock 图标（`LSUIElement`），只在**菜单栏**有个小仓鼠图标，点它 / 右键它出菜单。
+- 键鼠联动在 mac 上走 `uiohook-napi` 的预编译 Node-API 二进制，需要「系统设置 → 隐私与安全性 → 辅助功能」授权；没授权时菜单项自动置灰，不影响其它功能。
+- 皮肤会复制到 `~/Library/Application Support/白小豚桌宠/skins/`，改完点「重新加载皮肤」。
 
-## macOS 版（开发中，近期上线）
+**怎么出 DMG**：Apple 的 `hdiutil` 只有 macOS 有，DMG 必须在 Mac 上封。所以给了 `dist-mac/一键生成DMG.command`——在 Mac 上双击它，脚本会下载 Electron 运行时、拼装 `.app`、临时签名（`codesign -s -`）、`hdiutil` 打包，最后把 `白小豚桌宠1.0版.dmg` 放到桌面并自动打开。全程只用系统自带工具，不需要装 node / Xcode。
 
-macOS 版正在努力开发中，近期上线，敬请期待。这次 1.0 只发 Windows 版，先把 Windows 上的手感磨稳。
+在 Mac 上本地开发可以直接 `cd mac && npm i electron && npx electron .`。
 
 ## 键鼠联动（核心功能）
 
@@ -136,11 +134,20 @@ ChunZhiPet-Rebuild/
 │     ├─ bubble.js           头顶气泡
 │     ├─ voice.js            悬停语音 + 字幕（移上去说一句、顺序走、静音/隐藏挂起）
 │     └─ bridge.js           与宿主通信（浏览器下自动降级为预览模式）
-├─ skins/tjb/                TJB 仓鼠皮肤：PEL 主场球衣 / TXB 球衣·抱鱼 / 蓝色冲锋衣·蝴蝶结
+├─ skins/tjb/                TJB 仓鼠皮肤：PEL 主场球衣 / TJB 球衣·抱鱼 / 蓝色冲锋衣·蝴蝶结
 │  └─ voice/                 悬停语音的三段 mp3（01/02/03）
+├─ mac/                      macOS 宿主（Electron）
+│  ├─ main.js                透明窗、托盘菜单、设置、光标轮询、静态服务、键鼠钩子挂载
+│  ├─ preload.js             注入 window.petHost（对齐 WebView2 的消息接口）
+│  ├─ inputhook.js           uiohook-napi → DOM code / 鼠标归一化
+│  ├─ assets/                菜单栏模板图标（16/32）
+│  ├─ build/icon.icns        应用图标
+│  └─ tools/                 make-icns.js（生成 icns）、make-zip.js（带执行权限位的打包）
+├─ dist-mac/                 Windows 上无法直接出 dmg，这里是「Mac 上一键生成」的分发目录
+│  ├─ 一键生成DMG.command    下载 Electron → 拼 .app → 临时签名 → hdiutil 出 dmg
+│  ├─ 使用说明.txt
+│  └─ app/                   要打进 .app 的桌宠程序（main/preload/inputhook/web/skins/assets）
 ├─ docs/皮肤开发规范.md        换装/加角色的完整字段说明
-├─ tools/make-ico.ps1        由皮肤 PNG 生成多尺寸 .ico（等比缩放，不拉伸）
-├─ 白小豚.ico                 桌面/exe 图标（256/128/64/48/32/16，透明底）
 └─ app/                      发布产物
 ```
 
@@ -154,7 +161,7 @@ ChunZhiPet-Rebuild/
 | 授权 | 激活码 + 云端插件签名 | 无（本地全功能） |
 | 素材 | 身体/头部分离 + 头部 sheet 动画 | 支持 frames 整身 与 layers 身体+头部 两种模式 |
 | 键鼠联动 | 全局监听 + 等距键盘/鼠标 | 同架构重写：全局钩子 → 3D 键帽/鼠标 → 角色动作，键位表按 DOM code 重建 |
-| 角色 | 青稚 / 白小纯 | TJB 仓鼠（用户提供的 IP 形象，PEL / TXB / 蓝冲锋衣 三套可切） |
+| 角色 | 青稚 / 白小纯 | TJB 仓鼠（用户提供的 IP 形象，PEL 主场 / TJB 球衣 / 蓝色冲锋衣 三套可切） |
 
 透明窗口这块踩过一个坑，记一下：普通 WebView2 控件在 WPF 的 `AllowsTransparency=True` 窗口里能画出来，但**鼠标事件全被吃掉**（点击、右键都进不了页面）；换成 `WebView2CompositionControl` 并给项目加 `net8.0-windows10.0.19041.0` 目标框架后，透明和输入同时正常。
 
@@ -175,18 +182,6 @@ dotnet publish -c Release -r win-x64 --self-contained true -o ..\app
 - 台词与语音：皮肤 `manifest.json` 的 `lines` / `voice`。
 - 抚摸手感（触发时长、头部范围、手的大小/晃动幅度）：`web/src/pet.js` 的 `drawPetting()` 与 `web/src/interaction.js` 的 220ms / 14px / 16px。
 - 悬停语音的内容、顺序、字幕：`manifest.json` 的 `voiceLoop`（音频丢进 `skins/<skinId>/voice/` 即可）。
-
-## 桌面图标
-
-exe 的图标和桌面快捷方式的图标都来自根目录的 `白小豚.ico`：`host/ChunZhiPet.csproj` 里用 `<ApplicationIcon>` 把它编译进 exe，`<Content>` 让它跟着发布到 exe 旁边，做快捷方式时可以直接选它。
-
-换图只要重跑一次：
-
-```powershell
-tools\make-ico.ps1 -Source skins\tjb\txb-happy.png -Out 白小豚.ico
-```
-
-脚本会自己扫透明通道求内容外接框，再**按原始宽高比**等比缩放、居中补透明边，输出 256/128/64/48/32/16 六个尺寸——竖版图不会被压扁。改完 `dotnet publish` 一次，新 exe 就带新图标。
 
 ## 还没做的（原版有）
 

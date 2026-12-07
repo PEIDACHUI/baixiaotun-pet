@@ -3,7 +3,7 @@
  * 在普通浏览器里打开时自动降级为「预览模式」，不发送任何宿主指令。
  */
 // Windows 宿主用 WebView2 的 window.chrome.webview；
-// 若将来有其它宿主注入同接口的 window.petHost，也一并兼容（优先级低于 WebView2）。
+// macOS 宿主（Electron）由 preload 注入 window.petHost，接口完全一致。
 const host =
   typeof window !== "undefined" ? window.chrome?.webview || window.petHost : undefined;
 
