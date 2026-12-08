@@ -1,8 +1,10 @@
 bin/
 obj/
 app/
+dist/
 dist-mac/
 dist-package/
+mac/build/
 *.zip
 .vs/
 node_modules/

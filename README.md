@@ -17,14 +17,27 @@
 同一套 `web/` 前端，换了个宿主：Windows 是 .NET 8 + WPF + WebView2，macOS 是 **Electron**（`mac/`）。
 
 - 代码一份、界面一套：`web/src/bridge.js` 同时认 WebView2 的 `window.chrome.webview` 和 macOS 侧 preload 注入的 `window.petHost`，所以前端一行都不用改。
-- 透明无边框窗口、拖拽、点击穿透、菜单栏图标 + 右键菜单、缩放、换装、悬停语音、摸鱼模式、摸头互动，全部与 Windows 版一致；窗口还额外 `setVisibleOnAllWorkspaces`，切桌面也能跟着。
+- 透明无边框窗口、拖拽、点击穿透、菜单栏图标 + 右键菜单、缩放、换装、8 张表情包、悬停语音、摸鱼模式、摸头互动，全部与 Windows 版一致；窗口还额外 `setVisibleOnAllWorkspaces`，切桌面也能跟着。
 - macOS 没有 Dock 图标（`LSUIElement`），只在**菜单栏**有个小仓鼠图标，点它 / 右键它出菜单。
-- 键鼠联动在 mac 上走 `uiohook-napi` 的预编译 Node-API 二进制，需要「系统设置 → 隐私与安全性 → 辅助功能」授权；没授权时菜单项自动置灰，不影响其它功能。
+- 键鼠联动走 `uiohook-napi` 的预编译 Node-API 二进制，需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选本 App（菜单里有一项「辅助功能授权…」直接跳过去）；没授权时自动降级，其它功能照常。
 - 皮肤会复制到 `~/Library/Application Support/白小豚桌宠/skins/`，改完点「重新加载皮肤」。
 
-**怎么出 DMG**：Apple 的 `hdiutil` 只有 macOS 有，DMG 必须在 Mac 上封。所以给了 `dist-mac/一键生成DMG.command`——在 Mac 上双击它，脚本会下载 Electron 运行时、拼装 `.app`、临时签名（`codesign -s -`）、`hdiutil` 打包，最后把 `白小豚桌宠1.0版.dmg` 放到桌面并自动打开。全程只用系统自带工具，不需要装 node / Xcode。
+![macOS 实拍](docs/screenshot-mac-tjb.png)
 
-在 Mac 上本地开发可以直接 `cd mac && npm i electron && npx electron .`。
+**怎么装**：下 Release 里的 `白小豚桌宠1.0版-macOS.dmg`，双击后把 App 拖进「应用程序」。
+本包是 ad-hoc 签名、没做 Apple 公证，换一台 Mac 第一次打开需要「右键 → 打开」。
+
+**怎么自己出包**（在 Mac 上，仓库根目录执行）：
+
+```bash
+./mac/build.sh              # 出 dist/白小豚桌宠1.0版-macOS.dmg
+./mac/build.sh --no-dmg     # 只拼 .app
+./mac/build.sh --install    # 拼完直接装进 /Applications 并启动
+```
+
+全程只用系统自带工具（`unzip` / `plutil` / `codesign` / `hdiutil`），不需要 Xcode。Electron 运行时优先取 `~/Library/Caches/electron/` 里的缓存，缺了就用 npm 拉；`uiohook-napi` 缺了会自动 `npm install`。
+
+macOS 端的实拍：`docs/screenshot-mac-tjb.png`、`docs/screenshot-mac-blue.png`、`docs/screenshot-mac-party.png`。
 
 ## 键鼠联动（核心功能）
 
@@ -137,16 +150,14 @@ ChunZhiPet-Rebuild/
 ├─ skins/tjb/                TJB 仓鼠皮肤：PEL 主场球衣 / TJB 球衣·抱鱼 / 蓝色冲锋衣·蝴蝶结
 │  └─ voice/                 悬停语音的三段 mp3（01/02/03）
 ├─ mac/                      macOS 宿主（Electron）
-│  ├─ main.js                透明窗、托盘菜单、设置、光标轮询、静态服务、键鼠钩子挂载
-│  ├─ preload.js             注入 window.petHost（对齐 WebView2 的消息接口）
-│  ├─ inputhook.js           uiohook-napi → DOM code / 鼠标归一化
-│  ├─ assets/                菜单栏模板图标（16/32）
-│  ├─ build/icon.icns        应用图标
-│  └─ tools/                 make-icns.js（生成 icns）、make-zip.js（带执行权限位的打包）
-├─ dist-mac/                 Windows 上无法直接出 dmg，这里是「Mac 上一键生成」的分发目录
-│  ├─ 一键生成DMG.command    下载 Electron → 拼 .app → 临时签名 → hdiutil 出 dmg
-│  ├─ 使用说明.txt
-│  └─ app/                   要打进 .app 的桌宠程序（main/preload/inputhook/web/skins/assets）
+│  ├─ host/
+│  │  ├─ main.js             透明窗、菜单栏菜单、设置、光标轮询、静态服务、键鼠钩子挂载
+│  │  ├─ preload.js          注入 window.petHost（对齐 WebView2 的消息接口）
+│  │  ├─ inputhook.js        uiohook-napi → DOM code / 鼠标归一化
+│  │  ├─ assets/             菜单栏模板图标（16/32）
+│  │  └─ package.json        唯一依赖 uiohook-napi
+│  ├─ build.sh               拼 .app → ad-hoc 签名 → DMG（--no-dmg / --install）
+│  └─ 使用说明-macOS.txt
 ├─ docs/皮肤开发规范.md        换装/加角色的完整字段说明
 └─ app/                      发布产物
 ```
